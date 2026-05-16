@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ginger Sprits — Ignite Your Senses</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&family=Inter:wght@300;400;600&display=swap');
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --gold: #f5a623;
+      --ember: #e8441a;
+      --lime: #c8e63a;
+      --blush: #ff6b9d;
+      --teal: #00d4aa;
+      --deep: #0a0a0f;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--deep);
+      color: #fff;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* ── CANVAS ── */
+    #particle-canvas {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── SMOKE LAYERS ── */
+    .smoke-wrap {
+      position: fixed;
+      bottom: 0; left: 0;
+      width: 100%; height: 60vh;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    .smoke {
+      position: absolute;
+      bottom: -20px;
+      border-radius: 50%;
+      filter: blur(40px);
+      animation: riseSmoke linear infinite;
+      opacity: 0;
+    }
+
+    .smoke:nth-child(1)  { width:220px;height:220px;left:5%;background:rgba(245,166,35,.18);animation-duration:9s;animation-delay:0s; }
+    .smoke:nth-child(2)  { width:180px;height:180px;left:20%;background:rgba(0,212,170,.15);animation-duration:11s;animation-delay:2s; }
+    .smoke:nth-child(3)  { width:260px;height:260px;left:40%;background:rgba(232,68,26,.14);animation-duration:8s;animation-delay:1s; }
+    .smoke:nth-child(4)  { width:200px;height:200px;left:60%;background:rgba(200,230,58,.16);animation-duration:12s;animation-delay:3s; }
+    .smoke:nth-child(5)  { width:240px;height:240px;left:78%;background:rgba(255,107,157,.14);animation-duration:10s;animation-delay:.5s; }
+    .smoke:nth-child(6)  { width:160px;height:160px;left:88%;background:rgba(245,166,35,.2);animation-duration:7s;animation-delay:4s; }
+
+    @keyframes riseSmoke {
+      0%   { transform:translateY(0) scale(1);   opacity:0; }
+      15%  { opacity:.6; }
+      70%  { opacity:.3; }
+      100% { transform:translateY(-80vh) scale(2.5); opacity:0; }
+    }
+
+    /* ── HERO ── */
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem;
+      z-index: 2;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 50% at 20% 40%, rgba(245,166,35,.25) 0%, transparent 70%),
+        radial-gradient(ellipse 50% 40% at 80% 60%, rgba(232,68,26,.2) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 60% at 50% 10%, rgba(0,212,170,.15) 0%, transparent 70%);
+      animation: shiftGlow 8s ease-in-out infinite alternate;
+      z-index: -1;
+    }
+
+    @keyframes shiftGlow {
+      0%   { filter: hue-rotate(0deg) brightness(1); }
+      100% { filter: hue-rotate(40deg) brightness(1.2); }
+    }
+
+    .badge {
+      display: inline-block;
+      background: linear-gradient(135deg, var(--gold), var(--ember));
+      color: #000;
+      font-size: .7rem;
+      font-weight: 600;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      padding: .4rem 1.2rem;
+      border-radius: 999px;
+      margin-bottom: 1.5rem;
+      animation: pulseBadge 2.5s ease-in-out infinite;
+    }
+
+    @keyframes pulseBadge {
+      0%,100% { box-shadow: 0 0 0 0 rgba(245,166,35,.6); }
+      50%      { box-shadow: 0 0 0 12px rgba(245,166,35,0); }
+    }
+
+    .hero-title {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: clamp(3.5rem, 12vw, 9rem);
+      line-height: 1;
+      background: linear-gradient(135deg, #fff 0%, var(--gold) 30%, var(--ember) 60%, var(--blush) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: titleFlicker 6s ease-in-out infinite alternate;
+      filter: drop-shadow(0 0 40px rgba(245,166,35,.5));
+    }
+
+    @keyframes titleFlicker {
+      0%   { filter: drop-shadow(0 0 30px rgba(245,166,35,.5)); }
+      50%  { filter: drop-shadow(0 0 80px rgba(232,68,26,.8)) drop-shadow(0 0 120px rgba(255,107,157,.4)); }
+      100% { filter: drop-shadow(0 0 50px rgba(0,212,170,.6)); }
+    }
+
+    .hero-sub {
+      font-size: clamp(1rem, 3vw, 1.4rem);
+      font-weight: 300;
+      letter-spacing: .1em;
+      color: rgba(255,255,255,.75);
+      margin-top: 1rem;
+      max-width: 520px;
+    }
+
+    .hero-sub span {
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    .cta-btn {
+      display: inline-block;
+      margin-top: 2.5rem;
+      padding: .9rem 2.8rem;
+      background: linear-gradient(135deg, var(--gold), var(--ember));
+      color: #000;
+      font-weight: 700;
+      font-size: 1rem;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      border-radius: 999px;
+      text-decoration: none;
+      position: relative;
+      overflow: hidden;
+      transition: transform .2s, box-shadow .2s;
+      box-shadow: 0 4px 30px rgba(245,166,35,.5);
+    }
+
+    .cta-btn::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, transparent 40%, rgba(255,255,255,.3) 50%, transparent 60%);
+      transform: translateX(-100%);
+      transition: transform .5s;
+    }
+
+    .cta-btn:hover { transform: scale(1.05); box-shadow: 0 8px 50px rgba(245,166,35,.7); }
+    .cta-btn:hover::after { transform: translateX(100%); }
+
+    /* ── SPLASH DIVIDER ── */
+    .splash-divider {
+      position: relative;
+      height: 120px;
+      overflow: hidden;
+      z-index: 2;
+    }
+
+    .splash-divider svg {
+      position: absolute;
+      bottom: 0;
+      width: 100%;
+    }
+
+    /* ── RECIPE SECTION ── */
+    .recipe {
+      position: relative;
+      z-index: 2;
+      padding: 5rem 2rem 7rem;
+      text-align: center;
+      background: linear-gradient(180deg, transparent 0%, rgba(10,10,15,.95) 20%, rgba(10,10,15,.95) 80%, transparent 100%);
+    }
+
+    .section-label {
+      font-size: .75rem;
+      font-weight: 600;
+      letter-spacing: .3em;
+      text-transform: uppercase;
+      color: var(--teal);
+      margin-bottom: .8rem;
+    }
+
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: clamp(2rem, 6vw, 3.5rem);
+      background: linear-gradient(135deg, #fff, var(--teal));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 3rem;
+    }
+
+    .ingredients-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.5rem;
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    .ingredient-card {
+      position: relative;
+      background: rgba(255,255,255,.04);
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 1.5rem;
+      padding: 2rem 1.5rem;
+      transition: transform .3s, border-color .3s, box-shadow .3s;
+      overflow: hidden;
+      cursor: default;
+    }
+
+    .ingredient-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 1.5rem;
+      opacity: 0;
+      transition: opacity .3s;
+    }
+
+    .ingredient-card:nth-child(1)::before { background: radial-gradient(circle at 50% 0%, rgba(245,166,35,.25), transparent 70%); }
+    .ingredient-card:nth-child(2)::before { background: radial-gradient(circle at 50% 0%, rgba(200,230,58,.2), transparent 70%); }
+    .ingredient-card:nth-child(3)::before { background: radial-gradient(circle at 50% 0%, rgba(232,68,26,.2), transparent 70%); }
+    .ingredient-card:nth-child(4)::before { background: radial-gradient(circle at 50% 0%, rgba(255,200,50,.25), transparent 70%); }
+    .ingredient-card:nth-child(5)::before { background: radial-gradient(circle at 50% 0%, rgba(200,230,58,.2), transparent 70%); }
+
+    .ingredient-card:hover { transform: translateY(-8px); }
+    .ingredient-card:hover::before { opacity: 1; }
+    .ingredient-card:nth-child(1):hover { border-color: var(--gold); box-shadow: 0 20px 60px rgba(245,166,35,.25); }
+    .ingredient-card:nth-child(2):hover { border-color: var(--lime); box-shadow: 0 20px 60px rgba(200,230,58,.2); }
+    .ingredient-card:nth-child(3):hover { border-color: var(--ember); box-shadow: 0 20px 60px rgba(232,68,26,.25); }
+    .ingredient-card:nth-child(4):hover { border-color: var(--gold); box-shadow: 0 20px 60px rgba(255,200,50,.25); }
+    .ingredient-card:nth-child(5):hover { border-color: var(--lime); box-shadow: 0 20px 60px rgba(200,230,58,.2); }
+
+    .ingredient-icon { font-size: 2.5rem; margin-bottom: .8rem; display: block; }
+
+    .ingredient-measure {
+      font-size: .7rem;
+      font-weight: 700;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      margin-bottom: .4rem;
+    }
+
+    .ingredient-card:nth-child(1) .ingredient-measure { color: var(--gold); }
+    .ingredient-card:nth-child(2) .ingredient-measure { color: var(--lime); }
+    .ingredient-card:nth-child(3) .ingredient-measure { color: var(--ember); }
+    .ingredient-card:nth-child(4) .ingredient-measure { color: var(--gold); }
+    .ingredient-card:nth-child(5) .ingredient-measure { color: var(--lime); }
+
+    .ingredient-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.3rem;
+      margin-bottom: .4rem;
+    }
+
+    .ingredient-note {
+      font-size: .8rem;
+      color: rgba(255,255,255,.5);
+      line-height: 1.5;
+    }
+
+    /* ── FLAVOR STRIP ── */
+    .flavor-strip {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+      padding: 2rem;
+    }
+
+    .flavor-pill {
+      padding: .5rem 1.4rem;
+      border-radius: 999px;
+      font-size: .8rem;
+      font-weight: 600;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      animation: floatPill 4s ease-in-out infinite;
+    }
+
+    .flavor-pill:nth-child(1) { background: rgba(245,166,35,.2); border: 1px solid var(--gold); color: var(--gold); animation-delay: 0s; }
+    .flavor-pill:nth-child(2) { background: rgba(232,68,26,.2); border: 1px solid var(--ember); color: var(--ember); animation-delay: .5s; }
+    .flavor-pill:nth-child(3) { background: rgba(200,230,58,.15); border: 1px solid var(--lime); color: var(--lime); animation-delay: 1s; }
+    .flavor-pill:nth-child(4) { background: rgba(0,212,170,.15); border: 1px solid var(--teal); color: var(--teal); animation-delay: 1.5s; }
+    .flavor-pill:nth-child(5) { background: rgba(255,107,157,.15); border: 1px solid var(--blush); color: var(--blush); animation-delay: 2s; }
+
+    @keyframes floatPill {
+      0%,100% { transform: translateY(0); }
+      50%      { transform: translateY(-6px); }
+    }
+
+    /* ── HOW TO MAKE ── */
+    .how-to {
+      position: relative;
+      z-index: 2;
+      max-width: 680px;
+      margin: 4rem auto;
+      padding: 0 2rem;
+      text-align: center;
+    }
+
+    .steps {
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+      margin-top: 2.5rem;
+      text-align: left;
+    }
+
+    .step {
+      display: flex;
+      align-items: flex-start;
+      gap: 1.2rem;
+      background: rgba(255,255,255,.03);
+      border: 1px solid rgba(255,255,255,.07);
+      border-radius: 1rem;
+      padding: 1.2rem 1.5rem;
+      transition: background .3s;
+    }
+
+    .step:hover { background: rgba(255,255,255,.07); }
+
+    .step-num {
+      flex-shrink: 0;
+      width: 2rem;
+      height: 2rem;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--gold), var(--ember));
+      color: #000;
+      font-weight: 700;
+      font-size: .85rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .step-text {
+      font-size: .95rem;
+      line-height: 1.6;
+      color: rgba(255,255,255,.8);
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      padding: 4rem 2rem;
+      border-top: 1px solid rgba(255,255,255,.06);
+    }
+
+    footer .wordmark {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 2rem;
+      background: linear-gradient(135deg, var(--gold), var(--ember));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    footer p {
+      font-size: .8rem;
+      color: rgba(255,255,255,.3);
+      margin-top: .8rem;
+      letter-spacing: .08em;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Particle canvas -->
+<canvas id="particle-canvas"></canvas>
+
+<!-- Smoke -->
+<div class="smoke-wrap">
+  <div class="smoke"></div>
+  <div class="smoke"></div>
+  <div class="smoke"></div>
+  <div class="smoke"></div>
+  <div class="smoke"></div>
+  <div class="smoke"></div>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <span class="badge">✦ Crafted with Intention ✦</span>
+  <h1 class="hero-title">Ginger<br/>Sprits</h1>
+  <p class="hero-sub">
+    <span>Bold. Alive. Unforgettable.</span><br/>
+    The drink that bites back — in the best way possible.
+  </p>
+  <a href="#recipe" class="cta-btn">See the Recipe ↓</a>
+</section>
+
+<!-- Splash wave -->
+<div class="splash-divider">
+  <svg viewBox="0 0 1440 120" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M0,40 C200,100 400,0 600,60 C800,120 1000,20 1200,70 C1350,100 1400,50 1440,60 L1440,120 L0,120 Z" fill="rgba(245,166,35,0.08)"/>
+    <path d="M0,70 C180,20 360,100 540,50 C720,0 900,90 1080,40 C1260,-10 1380,60 1440,40 L1440,120 L0,120 Z" fill="rgba(232,68,26,0.06)"/>
+  </svg>
+</div>
+
+<!-- RECIPE -->
+<section class="recipe" id="recipe">
+  <p class="section-label">The Formula</p>
+  <h2 class="section-title">What's Inside</h2>
+
+  <div class="ingredients-grid">
+    <div class="ingredient-card">
+      <span class="ingredient-icon">🍎</span>
+      <div class="ingredient-measure">2 Parts</div>
+      <div class="ingredient-name">Apple Juice</div>
+      <div class="ingredient-note">Crisp, sweet base that carries everything else</div>
+    </div>
+    <div class="ingredient-card">
+      <span class="ingredient-icon">🫚</span>
+      <div class="ingredient-measure">1 Part</div>
+      <div class="ingredient-name">Ginger Beer</div>
+      <div class="ingredient-note">The kick — real ginger heat, bubbles that linger</div>
+    </div>
+    <div class="ingredient-card">
+      <span class="ingredient-icon">🫙</span>
+      <div class="ingredient-measure">A Dash</div>
+      <div class="ingredient-name">Cinnamon</div>
+      <div class="ingredient-note">Warmth that rounds the edges and deepens the finish</div>
+    </div>
+    <div class="ingredient-card">
+      <span class="ingredient-icon">🍯</span>
+      <div class="ingredient-measure">A Dollop</div>
+      <div class="ingredient-name">Local Honey</div>
+      <div class="ingredient-note">Terroir in a spoon — sweet with a story</div>
+    </div>
+    <div class="ingredient-card">
+      <span class="ingredient-icon">🍋</span>
+      <div class="ingredient-measure">A Splash</div>
+      <div class="ingredient-name">Lemon Juice</div>
+      <div class="ingredient-note">Bright acid that cuts through and wakes everything up</div>
+    </div>
+  </div>
+</section>
+
+<!-- FLAVOR PILLS -->
+<div class="flavor-strip">
+  <span class="flavor-pill">Crisp</span>
+  <span class="flavor-pill">Fiery</span>
+  <span class="flavor-pill">Golden</span>
+  <span class="flavor-pill">Bright</span>
+  <span class="flavor-pill">Alive</span>
+</div>
+
+<!-- HOW TO MAKE -->
+<section class="how-to">
+  <p class="section-label">The Ritual</p>
+  <h2 class="section-title">How to Make It</h2>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-text">Add a dollop of <strong>local honey</strong> and a splash of <strong>lemon juice</strong> to your glass. Stir until the honey dissolves — this is the soul of the drink.</div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-text">Pour in <strong>2 parts fresh apple juice</strong> over ice. Go cold and go generous.</div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-text">Top with <strong>1 part ginger beer</strong>. Pour slow along the back of a spoon to keep the fizz alive.</div>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-text">Dust a pinch of <strong>cinnamon</strong> across the top. It blooms on the surface and announces itself before the first sip.</div>
+    </div>
+    <div class="step">
+      <div class="step-num">5</div>
+      <div class="step-text">Raise the glass. No garnish needed — this one speaks for itself.</div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="wordmark">Ginger Sprits</div>
+  <p>Handcrafted · Local Honey · Zero Compromise</p>
+</footer>
+
+<script>
+  // ── PARTICLE ENGINE ──
+  const canvas = document.getElementById('particle-canvas');
+  const ctx    = canvas.getContext('2d');
+
+  function resize() {
+    canvas.width  = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  const COLORS = ['#f5a623','#e8441a','#c8e63a','#00d4aa','#ff6b9d','#fff8e0'];
+
+  class Particle {
+    constructor(x, y, burst) {
+      this.x    = x ?? Math.random() * canvas.width;
+      this.y    = y ?? Math.random() * canvas.height;
+      this.r    = burst ? Math.random() * 6 + 2 : Math.random() * 3 + .5;
+      const spd = burst ? Math.random() * 6 + 2 : Math.random() * .8 + .2;
+      const ang = burst ? Math.random() * Math.PI * 2 : -Math.PI/2 + (Math.random()-.5)*.8;
+      this.vx   = Math.cos(ang) * spd;
+      this.vy   = Math.sin(ang) * spd;
+      this.color= COLORS[Math.floor(Math.random()*COLORS.length)];
+      this.alpha= 1;
+      this.decay= burst ? Math.random()*.03+.015 : Math.random()*.006+.003;
+      this.grav = burst ? .12 : -.05;
+    }
+    update() {
+      this.x    += this.vx;
+      this.y    += this.vy;
+      this.vy   += this.grav;
+      this.alpha -= this.decay;
+    }
+    draw() {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, this.alpha);
+      ctx.fillStyle   = this.color;
+      ctx.shadowBlur  = 12;
+      ctx.shadowColor = this.color;
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.r, 0, Math.PI*2);
+      ctx.fill();
+      ctx.restore();
+    }
+    dead() { return this.alpha <= 0; }
+  }
+
+  let particles = [];
+
+  // ambient drift
+  function spawnAmbient() {
+    if (Math.random() < .4) particles.push(new Particle());
+  }
+
+  // click burst
+  window.addEventListener('click', e => {
+    for (let i = 0; i < 60; i++) {
+      particles.push(new Particle(e.clientX, e.clientY, true));
+    }
+  });
+
+  // touch burst
+  window.addEventListener('touchstart', e => {
+    const t = e.touches[0];
+    for (let i = 0; i < 60; i++) {
+      particles.push(new Particle(t.clientX, t.clientY, true));
+    }
+  });
+
+  let frame = 0;
+  function loop() {
+    requestAnimationFrame(loop);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    frame++;
+    if (frame % 3 === 0) spawnAmbient();
+    particles = particles.filter(p => !p.dead());
+    particles.forEach(p => { p.update(); p.draw(); });
+  }
+  loop();
+</script>
+</body>
+</html>
